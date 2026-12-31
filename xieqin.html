@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>一起跨年 · 谢勤</title>
+<style>
+  :root{
+    --gold:#f6c873;
+    --gold-soft:#ffdca6;
+    --ink:#e9eefc;
+    --dim:#9aa7c7;
+    --night:#050915;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#02040a;color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;overflow:hidden}
+  #stage{
+    position:relative;
+    width:min(100vw, calc(100dvh * 0.5555556));
+    height:min(100dvh, calc(100vw * 1.8));
+    margin:0 auto;
+    background:#02040a;
+    overflow:hidden;
+    box-shadow:0 0 80px rgba(0,0,0,.8);
+  }
+  video#video{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;display:block;background:#000;opacity:0;transition:opacity .8s ease;
+  }
+  video#video.on{opacity:1}
+
+  /* ---------- 封面 ---------- */
+  #cover{
+    position:absolute;inset:0;z-index:5;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:28px 26px;
+    background:
+      radial-gradient(120% 60% at 22% 14%, rgba(90,130,255,.20), transparent 60%),
+      radial-gradient(120% 70% at 80% 90%, rgba(255,170,90,.10), transparent 60%),
+      linear-gradient(180deg,#060a18 0%, #0a1230 55%, #060a16 100%);
+    transition:opacity .8s ease, transform .8s ease, visibility .8s;
+  }
+  #cover.hide{opacity:0;transform:scale(1.03);visibility:hidden;pointer-events:none}
+  #stars{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
+  #cover .moon{
+    position:absolute;left:20%;top:9%;
+    width:26vw;max-width:150px;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 35% 32%, #fbfdff, #c9d7f5 55%, #6c7eae 100%);
+    box-shadow:0 0 60px 18px rgba(150,180,255,.28), inset -12px -10px 30px rgba(10,20,50,.55);
+    opacity:.92;
+  }
+  #cover .skyline{
+    position:absolute;left:0;right:0;bottom:0;height:26%;
+    background:linear-gradient(180deg, transparent 0%, rgba(6,10,26,.2) 25%, #050916 100%);
+    overflow:hidden;
+  }
+  #cover .skyline::before{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:46%;
+    background:linear-gradient(180deg,#050916,#0b1830);
+    clip-path:polygon(0 100%,0 62%,6% 62%,6% 40%,11% 40%,11% 72%,17% 72%,17% 30%,23% 30%,23% 58%,30% 58%,30% 44%,36% 44%,36% 66%,43% 66%,43% 36%,49% 36%,49% 60%,56% 60%,56% 48%,63% 48%,63% 70%,70% 70%,70% 38%,77% 38%,77% 56%,84% 56%,84% 46%,91% 46%,91% 64%,100% 64%,100% 100%);
+    opacity:.9;
+  }
+  #cover .badge{
+    position:relative;z-index:2;
+    display:flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.16em;color:var(--dim);
+    padding:7px 14px;border:1px solid rgba(255,255,255,.14);border-radius:99px;
+    background:rgba(255,255,255,.05);backdrop-filter:blur(6px);
+    margin-bottom:26px;
+  }
+  #cover .badge i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+  #cover h1{
+    position:relative;z-index:2;
+    margin:0;font-size:clamp(40px,7.4vh,64px);
+    letter-spacing:.08em;font-weight:700;
+    background:linear-gradient(180deg,#fff3d6 0%, var(--gold) 55%, #d38f3a 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 40px rgba(246,200,115,.22);
+    font-family:"STKaiti","KaiTi","STXingkai","华文行楷",serif;
+  }
+  #cover .chat{
+    position:relative;z-index:2;margin:26px 0 4px;width:100%;max-width:330px;
+  }
+  .bubble-right{
+    margin-left:auto;width:fit-content;max-width:88%;
+    background:#95ec69;color:#0b2a0b;font-size:13px;line-height:1.45;
+    padding:8px 12px;border-radius:8px 8px 2px 8px;font-weight:500;
+  }
+  .file-left{
+    display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;
+    margin-top:10px;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);border-radius:8px;
+    padding:9px 12px;font-size:12px;color:#dfe6f7;
+  }
+  .file-left .ico{
+    width:30px;height:34px;border-radius:4px;flex:none;
+    background:linear-gradient(160deg,#4aa8ff,#2f6fe0);
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;color:#fff;font-weight:700;letter-spacing:.02em;
+    writing-mode:vertical-rl;text-orientation:mixed;line-height:1;
+  }
+  .file-left small{display:block;color:#8fa0c4;font-size:11px;margin-top:2px}
+  #cover p.sub{
+    position:relative;z-index:2;
+    margin:10px 0 30px;font-size:15px;line-height:1.7;color:#c9d3ee;
+    text-align:center;letter-spacing:.02em;
+  }
+  #cover p.sub b{color:var(--gold-soft);font-weight:600}
+  .btns{position:relative;z-index:2;display:flex;flex-direction:column;gap:12px;width:100%;max-width:260px}
+  button.pill{
+    appearance:none;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.05);color:#e9eefc;
+    font-size:15px;letter-spacing:.1em;padding:13px 18px;border-radius:99px;
+    cursor:pointer;transition:.25s ease;font-family:inherit;
+  }
+  button.pill:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+  button.pill.primary{
+    border-color:rgba(246,200,115,.75);
+    background:linear-gradient(180deg, rgba(246,200,115,.24), rgba(246,200,115,.08));
+    color:var(--gold-soft);font-weight:600;
+    box-shadow:0 6px 26px rgba(246,200,115,.12);
+  }
+  #cover .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:11px;color:#5c698c;z-index:2}
+
+  /* ---------- 玩家 UI ---------- */
+  #hud{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .6s}
+  #hud.on{opacity:1}
+  #mute{
+    position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.28);background:rgba(6,12,26,.55);color:#fff;
+    font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    pointer-events:auto;backdrop-filter:blur(6px);transition:.2s
+  }
+  #mute:hover{background:rgba(30,44,80,.7)}
+  #skip{
+    position:absolute;bottom:20px;right:16px;font-size:12px;letter-spacing:.08em;
+    color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.22);
+    background:rgba(6,12,26,.45);border-radius:99px;padding:6px 12px;
+    cursor:pointer;pointer-events:auto;backdrop-filter:blur(6px);opacity:0;transition:opacity .4s
+  }
+  #skip.show{opacity:1}
+
+  /* ---------- 结尾卡 ---------- */
+  #endcard{
+    position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:10px;text-align:center;padding:30px;
+    background:radial-gradient(90% 60% at 50% 42%, rgba(8,16,40,.72), rgba(2,5,14,.94) 78%);
+    opacity:0;visibility:hidden;transition:opacity .9s ease, visibility .9s;
+  }
+  #endcard.show{opacity:1;visibility:visible}
+  #endcard .year{
+    font-size:clamp(64px,13vh,104px);font-weight:800;letter-spacing:.06em;line-height:1;
+    color:#ffe3ae;
+    text-shadow:0 0 30px rgba(246,200,115,.55), 0 0 80px rgba(246,200,115,.25);
+    font-family:"STKaiti","KaiTi",serif;
+  }
+  #endcard .to{font-size:20px;color:var(--gold-soft);letter-spacing:.06em;margin-top:10px}
+  #endcard .to b{font-weight:700}
+  #endcard .line{font-size:14px;color:#b6c2e0;letter-spacing:.05em}
+  #endcard .row{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+  #endcard button.pill{max-width:none;padding:11px 22px;font-size:14px}
+
+  #loading{
+    position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;
+    background:rgba(2,4,10,.7);color:#9fb0d8;font-size:13px;letter-spacing:.1em;opacity:0;
+    visibility:hidden;transition:opacity .4s;
+  }
+  #loading.on{opacity:1;visibility:visible}
+  .spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.2);
+    border-top-color:var(--gold);animation:sp 0.9s linear infinite;margin-right:10px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body data-slug="xieqin">
+  <div id="stage">
+    <video id="video" playsinline preload="auto" src="xieqin.mp4"></video>
+
+    <!-- 封面 -->
+    <section id="cover">
+      <canvas id="stars"></canvas>
+      <div class="moon"></div>
+      <div class="skyline"></div>
+
+      <div class="badge"><i></i>12月31日 · 23:59</div>
+      <h1>一起跨年</h1>
+
+      <div class="chat" aria-hidden="true">
+        <div class="bubble-right">隔这么远，怎么一起跨年？</div>
+        <div class="file-left">
+          <span class="ico">文件</span>
+          <span>一起跨年.html<small>4.3 MB · 点开就能看</small></span>
+        </div>
+      </div>
+
+      <p class="sub">致 <b data-name>谢勤</b>：<br>那就一起看场烟花吧</p>
+
+      <div class="btns">
+        <button class="pill primary" id="btnPlay">开始</button>
+        <button class="pill" id="btnMutePlay">静音观看</button>
+      </div>
+      <div class="hint">建议开声音 · 全屏观看</div>
+    </section>
+
+    <!-- 播放 UI -->
+    <div id="hud">
+      <button id="mute" title="声音开关">🔊</button>
+      <button id="skip">跳过 ▸</button>
+    </div>
+
+    <!-- 结尾 -->
+    <section id="endcard">
+      <div class="year">2027</div>
+      <div class="to"><b data-name>谢勤</b>，新年快乐</div>
+      <div class="line">明年也一起看烟花吧</div>
+      <div class="row">
+        <button class="pill primary" id="btnAgain">再看一遍</button>
+        <button class="pill" id="btnHome">回到封面</button>
+      </div>
+    </section>
+
+    <div id="loading"><span class="spin"></span>正在准备烟花…</div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var NAME = (params.get('name') || '谢勤').trim().slice(0, 24) || '谢勤';
+  document.title = '一起跨年 · ' + NAME;
+  document.querySelectorAll('[data-name]').forEach(function(el){ el.textContent = NAME; });
+
+  var $ = function(id){ return document.getElementById(id); };
+  var cover = $('cover'), video = $('video'), hud = $('hud'), endcard = $('endcard'),
+      loading = $('loading'), muteBtn = $('mute'), skipBtn = $('skip');
+
+  /* ---------- 封面星空 ---------- */
+  (function stars(){
+    var cv = $('stars'), ctx = cv.getContext('2d');
+    function fit(){
+      var r = cv.getBoundingClientRect();
+      cv.width = Math.max(2, r.width * devicePixelRatio);
+      cv.height = Math.max(2, r.height * devicePixelRatio);
+      draw();
+    }
+    var dots = [];
+    for (var i = 0; i < 140; i++){
+      dots.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + .3, p: Math.random() * 6.283 });
+    }
+    function draw(){
+      var w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < dots.length; i++){
+        var d = dots[i];
+        var a = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(d.p + performance.now() / 1400));
+        ctx.beginPath();
+        ctx.arc(d.x * w, d.y * h, d.r * devicePixelRatio * 0.9, 0, 6.283);
+        ctx.fillStyle = 'rgba(215,228,255,' + a.toFixed(3) + ')';
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', fit);
+    fit();
+  })();
+
+  /* ---------- 播放控制 ---------- */
+  var started = false;
+  function showLoading(on){ loading.classList.toggle('on', on); }
+
+  function start(withSound){
+    if (started) return;
+    started = true;
+    cover.classList.add('hide');
+    video.muted = !withSound;
+    updateMuteIcon();
+    showLoading(true);
+    var p = video.play();
+    if (p && p.catch) p.catch(function(){
+      // 自动播放被拦时退到静音播放
+      video.muted = true; updateMuteIcon();
+      video.play().catch(function(){ showLoading(false); });
+    });
+  }
+
+  function updateMuteIcon(){
+    muteBtn.textContent = video.muted ? '🔇' : '🔊';
+  }
+
+  video.addEventListener('playing', function(){
+    started = true;
+    video.classList.add('on');
+    hud.classList.add('on');
+    showLoading(false);
+    endcard.classList.remove('show');
+  });
+  video.addEventListener('waiting', function(){ showLoading(true); });
+  video.addEventListener('canplay', function(){ showLoading(false); });
+  video.addEventListener('timeupdate', function(){
+    // 片头 6 秒内允许跳过
+    skipBtn.classList.toggle('show', video.currentTime < 6 && !video.ended);
+  });
+  video.addEventListener('ended', function(){
+    hud.classList.remove('on');
+    skipBtn.classList.remove('show');
+    endcard.classList.add('show');
+  });
+  video.addEventListener('error', function(){
+    showLoading(false);
+    loading.classList.remove('on');
+    alert('视频文件没找到或无法播放：' + video.currentSrc + '\n请确认 kuanian_2027.mp4 和本页面放在同一文件夹。');
+  });
+
+  $('btnPlay').addEventListener('click', function(){ start(true); });
+  $('btnMutePlay').addEventListener('click', function(){ start(false); });
+  muteBtn.addEventListener('click', function(){ video.muted = !video.muted; updateMuteIcon(); });
+  skipBtn.addEventListener('click', function(){
+    if (video.duration && isFinite(video.duration)) video.currentTime = Math.max(0, video.duration - 0.4);
+  });
+  $('btnAgain').addEventListener('click', function(){
+    endcard.classList.remove('show');
+    video.currentTime = 0;
+    video.play().catch(function(){});
+    hud.classList.add('on');
+  });
+  $('btnHome').addEventListener('click', function(){
+    video.pause(); video.currentTime = 0;
+    video.classList.remove('on');
+    hud.classList.remove('on'); endcard.classList.remove('show');
+    started = false;
+    cover.classList.remove('hide');
+  });
+
+  // 全屏按钮：双击画面进入/退出全屏
+  video.addEventListener('dblclick', function(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (video.requestFullscreen) video.requestFullscreen();
+  });
+})();
+</script>
+</body>
+</html>
